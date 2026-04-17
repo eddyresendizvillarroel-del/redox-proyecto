@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oxidacion y Reduccion - Proyecto</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Poppins',sans-serif;background:#050510;color:#fff;min-height:100vh;overflow-x:hidden;transition:background .5s,color .5s}
+        body.light{background:#f0f2f5;color:#1a1a2e}
+        #particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+        .bg-glow{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(150px);opacity:.15;z-index:0;animation:floatGlow 8s ease-in-out infinite alternate;transition:opacity .5s}
+        body.light .bg-glow{opacity:.07}
+        .bg-glow.g1{background:#ff6b6b;top:-200px;left:-200px}
+        .bg-glow.g2{background:#48dbfb;bottom:-200px;right:-200px;animation-delay:-4s}
+        .bg-glow.g3{background:#6c63ff;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-2s}
+        @keyframes floatGlow{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,-40px) scale(1.3)}}
+
+        .theme-toggle{position:fixed;top:80px;right:20px;z-index:200;display:flex;align-items:center;gap:8px}
+        .theme-toggle span{font-size:1.2em}
+        .toggle-switch{width:48px;height:24px;background:rgba(255,255,255,.15);border-radius:30px;cursor:pointer;position:relative;transition:background .3s;border:2px solid rgba(255,255,255,.1)}
+        body.light .toggle-switch{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.1)}
+        .toggle-knob{width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:1px;left:2px;transition:all .3s;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+        body.light .toggle-knob{left:24px;background:#ffd32a}
+        .sound-toggle{position:fixed;top:80px;right:110px;z-index:200;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.1);color:#fff;font-size:1.2em;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s}
+        body.light .sound-toggle{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.1);color:#333}
+        .sound-toggle:hover{transform:scale(1.1)}
+        .sound-toggle.muted{opacity:.4}
+
+        .nav{display:flex;justify-content:center;gap:6px;padding:14px 10px;flex-wrap:wrap;background:rgba(5,5,16,.88);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.05);transition:background .5s}
+        body.light .nav{background:rgba(240,242,245,.92);border-bottom-color:rgba(0,0,0,.08)}
+        .nav button{padding:9px 16px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:rgba(255,255,255,.55);border-radius:30px;cursor:pointer;font-size:13px;font-family:'Poppins',sans-serif;font-weight:600;transition:all .4s cubic-bezier(.175,.885,.32,1.275);white-space:nowrap}
+        body.light .nav button{border-color:rgba(0,0,0,.08);color:rgba(0,0,0,.45);background:rgba(0,0,0,.02)}
+        .nav button:hover{border-color:rgba(108,99,255,.5);color:#fff;transform:translateY(-2px);box-shadow:0 4px 15px rgba(108,99,255,.3)}
+        body.light .nav button:hover{color:#6c63ff}
+        .nav button.active{background:linear-gradient(135deg,#6c63ff,#a855f7);border-color:transparent;color:#fff;box-shadow:0 4px 20px rgba(108,99,255,.5);transform:translateY(-2px)}
+
+        .slide{display:none;padding:35px 50px;min-height:85vh;position:relative;z-index:1}
+        .slide.active{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cinematicIn 1s cubic-bezier(.16,1,.3,1)}
+        @keyframes cinematicIn{0%{opacity:0;transform:scale(1.08) translateY(25px);filter:blur(8px)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+        @keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+        .main-title{font-family:'Orbitron',sans-serif;font-size:4.5em;font-weight:900;text-align:center;background:linear-gradient(135deg,#ff6b6b,#ffd32a,#48dbfb,#a855f7,#ff6b6b);background-size:400% 400%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradientShift 4s ease infinite;line-height:1.2}
+        @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        h2{font-family:'Orbitron',sans-serif;font-size:2.3em;margin-bottom:20px;text-align:center;background:linear-gradient(135deg,#a29bfe,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        h3{font-size:1.3em;margin-bottom:12px}
+        p,li{font-size:1.1em;line-height:1.7}
+        .subtitle{font-size:1.3em;color:rgba(255,255,255,.5);margin-bottom:25px;letter-spacing:8px;text-transform:uppercase;animation:pulse 2s ease-in-out infinite}
+        body.light .subtitle{color:rgba(0,0,0,.4)}
+        @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+        .hero-icon{position:relative;width:200px;height:200px;margin:25px 0}
+        .hero-icon .orbit{position:absolute;border:2px solid rgba(108,99,255,.3);border-radius:50%;animation:spin 4s linear infinite}
+        .hero-icon .orbit:nth-child(1){width:200px;height:200px;top:0;left:0}
+        .hero-icon .orbit:nth-child(2){width:155px;height:155px;top:22px;left:22px;animation-direction:reverse;animation-duration:3s;border-color:rgba(255,107,107,.3)}
+        .hero-icon .orbit:nth-child(3){width:110px;height:110px;top:45px;left:45px;animation-duration:2s;border-color:rgba(72,219,251,.3)}
+        .hero-icon .nucleus{position:absolute;width:55px;height:55px;background:radial-gradient(circle,#ffd32a,#ff6b6b);border-radius:50%;top:72px;left:72px;box-shadow:0 0 40px rgba(255,211,42,.6);animation:nucleusPulse 2s ease-in-out infinite}
+        .hero-icon .e-particle{position:absolute;width:12px;height:12px;background:#48dbfb;border-radius:50%;box-shadow:0 0 10px #48dbfb}
+        .hero-icon .e-particle:nth-child(5){animation:oE1 4s linear infinite}
+        .hero-icon .e-particle:nth-child(6){animation:oE2 3s linear infinite}
+        .hero-icon .e-particle:nth-child(7){animation:oE3 2s linear infinite}
+        @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+        @keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+        @keyframes oE1{0%{top:-6px;left:94px}25%{top:94px;left:194px}50%{top:194px;left:94px}75%{top:94px;left:-6px}100%{top:-6px;left:94px}}
+        @keyframes oE2{0%{top:16px;left:16px}25%{top:16px;left:148px}50%{top:148px;left:148px}75%{top:148px;left:16px}100%{top:16px;left:16px}}
+        @keyframes oE3{0%{top:45px;left:-6px}25%{top:-6px;left:110px}50%{top:80px;left:166px}75%{top:166px;left:45px}100%{top:45px;left:-6px}}
+
+        .cards{display:flex;gap:25px;flex-wrap:wrap;justify-content:center;margin-top:15px}
+        .card{background:rgba(255,255,255,.03);border-radius:22px;padding:30px;width:400px;border:1px solid rgba(255,255,255,.08);transition:all .5s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden}
+        body.light .card{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08)}
+        .card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.03),transparent 30%);animation:cardShine 6s linear infinite}
+        @keyframes cardShine{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+        .card:hover{transform:translateY(-8px) scale(1.02)}
+        .card.oxi{border-color:rgba(255,107,107,.3)}.card.oxi:hover{box-shadow:0 8px 50px rgba(255,107,107,.2)}
+        .card.red{border-color:rgba(72,219,251,.3)}.card.red:hover{box-shadow:0 8px 50px rgba(72,219,251,.2)}
+        .card>*{position:relative;z-index:1}
+        .card-icon{font-size:3em;margin-bottom:12px}
+        .def-tag{display:inline-block;padding:4px 12px;border-radius:18px;font-size:.85em;font-weight:700;margin:3px 2px;animation:tagFloat 3s ease-in-out infinite}
+        .def-tag.pierde{background:rgba(255,107,107,.2);color:#ff6b6b;border:1px solid rgba(255,107,107,.3)}
+        .def-tag.gana{background:rgba(72,219,251,.2);color:#48dbfb;border:1px solid rgba(72,219,251,.3)}
+        @keyframes tagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+        .truco-box{background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(168,85,247,.1));border:2px solid rgba(108,99,255,.3);border-radius:22px;padding:30px;margin:20px 0;text-align:center;max-width:700px}
+        body.light .truco-box{background:linear-gradient(135deg,rgba(108,99,255,.07),rgba(168,85,247,.04))}
+        .truco-box .big{font-size:2.3em;font-weight:900;font-family:'Orbitron',sans-serif;margin:12px 0}
+        .oxi-text{color:#ff6b6b;text-shadow:0 0 25px rgba(255,107,107,.5)}
+        .red-text{color:#48dbfb;text-shadow:0 0 25px rgba(72,219,251,.5)}
+
+        /* REDOX SCENE */
+        .redox-scene{position:relative;width:850px;height:400px;margin:15px auto;background:rgba(255,255,255,.02);border-radius:28px;border:1px solid rgba(255,255,255,.05);overflow:hidden}
+        body.light .redox-scene{background:rgba(255,255,255,.5);border-color:rgba(0,0,0,.08)}
+        .scene-bg{position:absolute;width:100%;height:100%;background:radial-gradient(ellipse at 25% 50%,rgba(255,107,107,.08) 0%,transparent 50%),radial-gradient(ellipse at 75% 50%,rgba(72,219,251,.08) 0%,transparent 50%)}
+        .reaction-selector{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+        .reaction-btn{padding:7px 18px;border-radius:28px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:rgba(255,255,255,.55);font-family:'Poppins',sans-serif;font-size:.9em;cursor:pointer;transition:all .3s}
+        body.light .reaction-btn{border-color:rgba(0,0,0,.1);color:rgba(0,0,0,.5);background:rgba(255,255,255,.5)}
+        .reaction-btn:hover,.reaction-btn.active{background:linear-gradient(135deg,#6c63ff,#a855f7);border-color:transparent;color:#fff;box-shadow:0 3px 12px rgba(108,99,255,.4)}
+        .atom{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:bold;font-family:'Orbitron',sans-serif;position:absolute;top:135px;transition:all .8s cubic-bezier(.175,.885,.32,1.275)}
+        .atom-left{left:90px;background:radial-gradient(circle at 35% 35%,#ff9a9a,#ff6b6b,#c0392b);box-shadow:0 0 45px rgba(255,107,107,.4),inset 0 0 25px rgba(255,255,255,.1)}
+        .atom-right{right:90px;background:radial-gradient(circle at 35% 35%,#74e4ff,#48dbfb,#0984e3);box-shadow:0 0 45px rgba(72,219,251,.4),inset 0 0 25px rgba(255,255,255,.1)}
+        .atom.excited-oxi{box-shadow:0 0 80px rgba(255,107,107,.8),0 0 140px rgba(255,107,107,.4);transform:scale(.88)}
+        .atom.excited-red{box-shadow:0 0 80px rgba(72,219,251,.8),0 0 140px rgba(72,219,251,.4);transform:scale(1.15)}
+        .e-counter{position:absolute;bottom:12px;font-family:'Orbitron',sans-serif;font-size:.95em;opacity:0;transition:all .5s}
+        .e-counter.visible{opacity:1}
+        .e-counter.left{left:90px;color:#ff6b6b;width:130px;text-align:center}
+        .e-counter.right{right:90px;color:#48dbfb;width:130px;text-align:center}
+        .electron{width:30px;height:30px;background:radial-gradient(circle,#fff,#ffd32a);border-radius:50%;position:absolute;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#333;box-shadow:0 0 18px rgba(255,211,42,.9),0 0 35px rgba(255,211,42,.5);z-index:10;transition:all 1.8s cubic-bezier(.68,-.55,.265,1.55)}
+        .electron.moving{animation:eGlow .3s ease-in-out infinite alternate}
+        @keyframes eGlow{from{box-shadow:0 0 18px rgba(255,211,42,.9)}to{box-shadow:0 0 28px rgba(255,211,42,1),0 0 55px rgba(255,211,42,.8),0 0 85px rgba(255,211,42,.3)}}
+        .electron.absorbed{transform:scale(0);opacity:0}
+        .electron-trail{position:absolute;height:3px;background:linear-gradient(90deg,rgba(255,211,42,0),rgba(255,211,42,.8),rgba(255,211,42,0));left:240px;width:0;transition:width 1.5s ease-in-out;z-index:5;border-radius:2px;box-shadow:0 0 10px rgba(255,211,42,.5)}
+        .electron-trail.visible{width:370px}
+        .scene-label{position:absolute;top:22px;font-size:.95em;font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:2px;opacity:0;transition:all .8s;transform:translateY(-10px)}
+        .scene-label.visible{opacity:1;transform:translateY(0)}
+        .scene-label.oxi{left:90px;color:#ff6b6b;width:130px;text-align:center}
+        .scene-label.red{right:90px;color:#48dbfb;width:130px;text-align:center}
+        .scene-arrow{position:absolute;top:65px;left:50%;transform:translateX(-50%);font-size:.9em;color:#ffd32a;opacity:0;transition:all .8s;white-space:nowrap;font-weight:600}
+        .scene-arrow.visible{opacity:1}
+        .spark{position:absolute;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:20}
+
+        /* 3D ATOM */
+        .atom3d-container{width:280px;height:280px;perspective:800px;margin:15px auto;cursor:grab}
+        .atom3d-container:active{cursor:grabbing}
+        .atom3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:rotate3d 8s linear infinite}
+        @keyframes rotate3d{from{transform:rotateY(0) rotateX(15deg)}to{transform:rotateY(360deg) rotateX(15deg)}}
+        .atom3d.paused{animation-play-state:paused}
+        .nucleus3d{position:absolute;width:55px;height:55px;background:radial-gradient(circle,#ffd32a,#ff6b6b);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 40px rgba(255,211,42,.6),0 0 80px rgba(255,107,107,.3)}
+        .orbit3d{position:absolute;width:230px;height:230px;border:2px solid rgba(108,99,255,.25);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);transform-style:preserve-3d}
+        .orbit3d:nth-child(2){transform:translate(-50%,-50%) rotateX(60deg)}
+        .orbit3d:nth-child(3){transform:translate(-50%,-50%) rotateY(60deg)}
+        .orbit3d:nth-child(4){transform:translate(-50%,-50%) rotateX(60deg) rotateY(60deg);border-color:rgba(255,107,107,.25)}
+        .e3d{position:absolute;width:14px;height:14px;background:#48dbfb;border-radius:50%;box-shadow:0 0 12px #48dbfb,0 0 25px rgba(72,219,251,.5);animation:orbite3d 2s linear infinite}
+        .orbit3d:nth-child(2) .e3d{animation-duration:2.5s;background:#ff6b6b;box-shadow:0 0 12px #ff6b6b}
+        .orbit3d:nth-child(3) .e3d{animation-duration:1.8s;background:#a855f7;box-shadow:0 0 12px #a855f7}
+        .orbit3d:nth-child(4) .e3d{animation-duration:3s;background:#ffd32a;box-shadow:0 0 12px #ffd32a}
+        @keyframes orbite3d{0%{top:-7px;left:calc(50% - 7px)}25%{top:calc(50% - 7px);left:calc(100% - 7px)}50%{top:calc(100% - 7px);left:calc(50% - 7px)}75%{top:calc(50% - 7px);left:-7px}100%{top:-7px;left:calc(50% - 7px)}}
+
+        /* BUTTONS */
+        .btn-main{padding:14px 38px;font-size:1.1em;font-family:'Poppins',sans-serif;font-weight:700;background:linear-gradient(135deg,#6c63ff,#a855f7);color:#fff;border:none;border-radius:50px;cursor:pointer;margin-top:12px;transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden;box-shadow:0 5px 25px rgba(108,99,255,.4)}
+        .btn-main::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.1),transparent 30%);animation:cardShine 3s linear infinite}
+        .btn-main:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 8px 35px rgba(108,99,255,.6)}
+        .btn-main span{position:relative;z-index:1}
+        .btn-secondary{padding:12px 30px;font-size:1em;font-family:'Poppins',sans-serif;font-weight:600;background:rgba(255,255,255,.05);color:#fff;border:2px solid rgba(255,255,255,.15);border-radius:50px;cursor:pointer;margin-top:12px;transition:all .3s}
+        body.light .btn-secondary{background:rgba(0,0,0,.03);color:#333;border-color:rgba(0,0,0,.1)}
+        .btn-secondary:hover{background:rgba(255,255,255,.1)}
+        .anim-text{font-size:1.2em;text-align:center;min-height:60px;max-width:700px;margin:12px 0;line-height:1.6}
+
+        /* BOXES */
+        .ejemplo-box{background:rgba(255,255,255,.03);border-radius:22px;padding:25px 35px;margin:12px 0;width:100%;max-width:920px;border:1px solid rgba(255,255,255,.06)}
+        body.light .ejemplo-box{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+        .ecuacion{font-size:1.8em;text-align:center;padding:15px;font-family:'Orbitron',monospace;letter-spacing:2px}
+        .num-oxi{font-size:.55em;vertical-align:super;padding:3px 7px;border-radius:10px;margin:0 2px;font-family:'Poppins',sans-serif}
+        .sube{background:rgba(255,107,107,.25);color:#ff6b6b}
+        .baja{background:rgba(72,219,251,.25);color:#48dbfb}
+        table{border-collapse:collapse;margin:15px auto;font-size:1em;border-radius:14px;overflow:hidden}
+        th,td{padding:12px 22px;text-align:center}
+        th{background:rgba(108,99,255,.2);font-weight:700;border-bottom:2px solid rgba(108,99,255,.3)}
+        td{border-bottom:1px solid rgba(255,255,255,.04)}
+        body.light th{background:rgba(108,99,255,.1)}body.light td{border-bottom-color:rgba(0,0,0,.05)}
+
+        .life-card{background:rgba(255,255,255,.03);border-radius:18px;padding:22px;width:240px;border:1px solid rgba(255,255,255,.06);transition:all .5s cubic-bezier(.175,.885,.32,1.275);text-align:center}
+        body.light .life-card{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+        .life-card:hover{transform:translateY(-10px) rotate(2deg)}
+        .life-card .life-icon{font-size:2.8em;margin-bottom:8px}
+
+        /* PERIODIC */
+        .periodic-grid{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:12px}
+        .p-element{width:52px;height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s cubic-bezier(.175,.885,.32,1.275);border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+        body.light .p-element{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08)}
+        .p-element:hover{transform:scale(1.35);z-index:10;box-shadow:0 5px 20px rgba(108,99,255,.4)}
+        .p-element .symbol{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1em}
+        .p-element .p-num{font-size:.5em;opacity:.5}
+        .p-element.metal{border-color:rgba(255,107,107,.3)}.p-element.metal:hover{background:rgba(255,107,107,.2)}
+        .p-element.nonmetal{border-color:rgba(72,219,251,.3)}.p-element.nonmetal:hover{background:rgba(72,219,251,.2)}
+        .p-element.noble{border-color:rgba(168,85,247,.3)}.p-element.noble:hover{background:rgba(168,85,247,.2)}
+        .element-info{text-align:center;padding:18px;margin-top:12px;min-height:70px;background:rgba(255,255,255,.03);border-radius:14px;border:1px solid rgba(255,255,255,.05)}
+        body.light .element-info{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.06)}
+
+        /* PASO */
+        .paso{margin:10px 0;padding:18px 22px;background:rgba(255,255,255,.03);border-radius:14px;border-left:4px solid rgba(255,255,255,.1);opacity:.15;transform:translateX(-25px);transition:all .7s cubic-bezier(.175,.885,.32,1.275)}
+        body.light .paso{background:rgba(255,255,255,.5)}
+        .paso.show{opacity:1;transform:translateX(0);background:rgba(255,255,255,.06)}
+        body.light .paso.show{background:rgba(255,255,255,.8)}
+        .paso:nth-child(1).show{border-left-color:#a29bfe}
+        .paso:nth-child(2).show{border-left-color:#ff6b6b}
+        .paso:nth-child(3).show{border-left-color:#48dbfb}
+        .paso:nth-child(4).show{border-left-color:#ffd32a}
+        .paso:nth-child(5).show{border-left-color:#00c853;box-shadow:0 0 25px rgba(0,200,83,.1)}
+
+        /* ANALOGY */
+        .analogy-scene{position:relative;width:800px;height:350px;margin:15px auto;background:rgba(255,255,255,.02);border-radius:28px;border:1px solid rgba(255,255,255,.05);overflow:hidden}
+        body.light .analogy-scene{background:rgba(255,255,255,.5);border-color:rgba(0,0,0,.08)}
+        .person{position:absolute;top:90px;text-align:center;transition:all .8s cubic-bezier(.175,.885,.32,1.275)}
+        .person-left{left:80px}
+        .person-right{right:80px}
+        .person-icon{font-size:5em;display:block;filter:drop-shadow(0 5px 15px rgba(0,0,0,.3))}
+        .person-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1.1em;margin-top:8px}
+        .person-wallet{margin-top:8px;padding:8px 18px;border-radius:20px;font-family:'Orbitron',sans-serif;font-size:1em;transition:all .5s}
+        .wallet-full{background:rgba(255,211,42,.2);color:#ffd32a;border:1px solid rgba(255,211,42,.3)}
+        .wallet-empty{background:rgba(255,255,255,.05);color:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.08)}
+        .wallet-received{background:rgba(0,200,83,.2);color:#00c853;border:1px solid rgba(0,200,83,.3)}
+        .coin{position:absolute;width:40px;height:40px;background:radial-gradient(circle,#fff,#ffd32a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#333;box-shadow:0 0 20px rgba(255,211,42,.8);z-index:10;transition:all 1.5s cubic-bezier(.68,-.55,.265,1.55);opacity:1}
+        .coin.sent{opacity:0;transform:scale(0)}
+        .analogy-label{position:absolute;top:20px;font-family:'Orbitron',sans-serif;font-size:.9em;font-weight:700;opacity:0;transition:all .6s;letter-spacing:2px}
+        .analogy-label.visible{opacity:1}
+        .analogy-label.left-label{left:70px;color:#ff6b6b;width:160px;text-align:center}
+        .analogy-label.right-label{right:70px;color:#48dbfb;width:160px;text-align:center}
+        .analogy-arrow{position:absolute;top:55px;left:50%;transform:translateX(-50%);color:#ffd32a;font-weight:700;opacity:0;transition:all .6s;white-space:nowrap}
+        .analogy-arrow.visible{opacity:1}
+        .analogy-compare{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:90%;text-align:center;opacity:0;transition:all .6s}
+        .analogy-compare.visible{opacity:1}
+        .compare-row{display:flex;justify-content:center;gap:20px;margin-top:5px;flex-wrap:wrap}
+        .compare-item{padding:8px 16px;border-radius:14px;font-size:.9em;font-weight:600}
+        .compare-oxi{background:rgba(255,107,107,.12);color:#ff6b6b;border:1px solid rgba(255,107,107,.25)}
+        .compare-red{background:rgba(72,219,251,.12);color:#48dbfb;border:1px solid rgba(72,219,251,.25)}
+
+        /* RULES */
+        .rules-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:850px;margin-top:10px}
+        .rule-card{background:rgba(255,255,255,.03);border-radius:18px;padding:20px 25px;border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden}
+        body.light .rule-card{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+        .rule-card:hover{transform:translateX(8px);border-color:rgba(108,99,255,.3)}
+        .rule-card.open{border-color:rgba(108,99,255,.4);box-shadow:0 5px 25px rgba(108,99,255,.15)}
+        .rule-header{display:flex;align-items:center;gap:15px}
+        .rule-num{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.1em;flex-shrink:0}
+        .rule-title{font-weight:700;font-size:1.05em;flex:1}
+        .rule-arrow{font-size:1.2em;transition:transform .3s;opacity:.4}
+        .rule-card.open .rule-arrow{transform:rotate(90deg);opacity:1}
+        .rule-detail{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.175,.885,.32,1.275),padding .3s;padding:0 0 0 55px}
+        .rule-card.open .rule-detail{max-height:300px;padding:15px 0 5px 55px}
+        .rule-example{display:inline-block;padding:6px 14px;border-radius:12px;margin:4px;font-family:'Orbitron',sans-serif;font-size:.9em;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);cursor:pointer;transition:all .3s}
+        .rule-example:hover{background:rgba(108,99,255,.2);transform:scale(1.05)}
+        .rule-example.highlight{background:rgba(0,200,83,.15);border-color:rgba(0,200,83,.3);color:#00c853;box-shadow:0 0 15px rgba(0,200,83,.2)}
+
+        /* PRACTICE */
+        .practice-exercise{background:rgba(255,255,255,.03);border-radius:22px;padding:30px;margin:12px 0;width:100%;max-width:920px;border:1px solid rgba(255,255,255,.06);animation:slideIn .5s}
+        body.light .practice-exercise{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+        .practice-eq{font-family:'Orbitron',sans-serif;font-size:1.6em;text-align:center;margin:15px 0;padding:15px;background:rgba(255,255,255,.03);border-radius:16px}
+        body.light .practice-eq{background:rgba(0,0,0,.03)}
+        .practice-q{margin:18px 0;padding:18px;background:rgba(255,255,255,.02);border-radius:16px;border-left:4px solid #6c63ff}
+        body.light .practice-q{background:rgba(0,0,0,.02)}
+        .practice-q h4{margin-bottom:10px;color:#a29bfe;font-size:1.05em}
+        .practice-options{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+        .practice-opt{padding:10px 22px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font-family:'Poppins',sans-serif;font-size:1em;font-weight:600;transition:all .3s cubic-bezier(.175,.885,.32,1.275)}
+        body.light .practice-opt{background:rgba(255,255,255,.6);color:#333;border-color:rgba(0,0,0,.08)}
+        .practice-opt:hover{border-color:rgba(108,99,255,.5);transform:translateY(-3px);box-shadow:0 4px 15px rgba(108,99,255,.2)}
+        .practice-opt.correct{background:rgba(0,200,83,.15);border-color:#00c853;color:#00c853;box-shadow:0 0 20px rgba(0,200,83,.25);animation:correctPop .5s}
+        .practice-opt.wrong{background:rgba(255,68,68,.12);border-color:#ff4444;color:#ff4444;animation:shake .5s}
+        .practice-opt.disabled{pointer-events:none;opacity:.35}
+        .practice-feedback{margin-top:12px;padding:15px 20px;border-radius:14px;font-size:1em;display:none;animation:slideIn .4s}
+        .practice-feedback.show{display:block}
+        .practice-feedback.good{background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.25);color:#00c853}
+        .practice-feedback.bad{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.25);color:#ff6b6b}
+        .practice-progress{display:flex;gap:8px;justify-content:center;margin:15px 0}
+        .practice-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.1);transition:all .3s}
+        body.light .practice-dot{background:rgba(0,0,0,.08)}
+        .practice-dot.done-good{background:#00c853;box-shadow:0 0 8px rgba(0,200,83,.5)}
+        .practice-dot.done-bad{background:#ff4444;box-shadow:0 0 8px rgba(255,68,68,.5)}
+        .practice-dot.current{background:#6c63ff;box-shadow:0 0 8px rgba(108,99,255,.5);transform:scale(1.3)}
+
+        @keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+        @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+        /* NARRATOR */
+        .narrator-box{max-width:800px;width:100%;margin:15px auto}
+        .narrator-text{font-size:1.35em;line-height:2;padding:28px;background:rgba(255,255,255,.03);border-radius:22px;border:1px solid rgba(255,255,255,.06);min-height:180px}
+        body.light .narrator-text{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+        .narrator-word{display:inline;opacity:.2;transition:opacity .3s,color .3s}
+        .narrator-word.active{opacity:1;color:#ffd32a;text-shadow:0 0 10px rgba(255,211,42,.3)}
+        .narrator-word.done{opacity:1;color:inherit}
+        body.light #voiceSelect{background:rgba(0,0,0,.05);color:#333;border-color:rgba(0,0,0,.1)}
+        .narrator-progress{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:12px;overflow:hidden}
+        .narrator-progress-bar{height:100%;background:linear-gradient(90deg,#6c63ff,#a855f7);border-radius:2px;transition:width .3s;width:0}
+
+        /* QUIZ */
+        .quiz-option{display:block;width:100%;max-width:620px;padding:16px 22px;margin:8px auto;background:rgba(255,255,255,.03);border:2px solid rgba(255,255,255,.1);color:#fff;border-radius:16px;cursor:pointer;font-size:1.1em;font-family:'Poppins',sans-serif;transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+        body.light .quiz-option{background:rgba(255,255,255,.6);color:#333;border-color:rgba(0,0,0,.08)}
+        .quiz-option:hover{border-color:rgba(108,99,255,.5);transform:translateX(8px);box-shadow:0 4px 18px rgba(108,99,255,.2)}
+        .quiz-option.correct{background:rgba(0,200,83,.15);border-color:#00c853;box-shadow:0 0 25px rgba(0,200,83,.3);animation:correctPop .5s}
+        .quiz-option.wrong{background:rgba(255,0,0,.15);border-color:#ff4444;animation:shake .5s}
+        .quiz-result{font-size:1.15em;margin-top:10px;min-height:30px;text-align:center}
+        .quiz-timer{font-family:'Orbitron',sans-serif;font-size:2.3em;text-align:center;margin:8px 0;color:#ffd32a;text-shadow:0 0 20px rgba(255,211,42,.5)}
+        .quiz-timer.danger{color:#ff4444;animation:timerPulse .5s ease-in-out infinite}
+        @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+        .score-bar{display:flex;justify-content:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+        .score-item{padding:6px 16px;border-radius:25px;font-weight:700;font-size:.95em}
+        .score-correct{background:rgba(0,200,83,.12);color:#00c853;border:1px solid rgba(0,200,83,.3)}
+        .score-wrong{background:rgba(255,68,68,.12);color:#ff4444;border:1px solid rgba(255,68,68,.3)}
+        .score-time{background:rgba(255,211,42,.12);color:#ffd32a;border:1px solid rgba(255,211,42,.3)}
+
+        /* FINAL */
+        .final-screen{display:none;text-align:center}
+        .final-screen.show{display:block;animation:slideIn .7s cubic-bezier(.175,.885,.32,1.275)}
+        .final-grade{font-family:'Orbitron',sans-serif;font-size:7em;font-weight:900;margin:15px 0;line-height:1}
+        .final-grade.perfect{background:linear-gradient(135deg,#ffd32a,#ff6b6b,#a855f7,#48dbfb);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradientShift 2s ease infinite}
+        .final-stars{font-size:2.5em;margin:12px 0}
+        .final-message{font-size:1.3em;margin:8px 0}
+        .trophy-3d{font-size:5em;display:inline-block;animation:trophy3d 2s ease-in-out infinite;filter:drop-shadow(0 10px 25px rgba(255,211,42,.5))}
+        @keyframes trophy3d{0%,100%{transform:rotateY(0) scale(1)}25%{transform:rotateY(15deg) scale(1.05)}75%{transform:rotateY(-15deg) scale(1.05)}}
+
+        .progress-dots{display:flex;gap:6px;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100}
+        .progress-dots .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .3s;cursor:pointer}
+        body.light .progress-dots .dot{background:rgba(0,0,0,.12)}
+        .progress-dots .dot.active{background:#6c63ff;box-shadow:0 0 8px rgba(108,99,255,.5);transform:scale(1.3)}
+        .confetti-piece,.firework{position:fixed;z-index:1000;pointer-events:none}
+        .presentation-hint{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:6px 18px;border-radius:18px;font-size:.8em;color:rgba(255,255,255,.5);z-index:100;opacity:0;transition:opacity .5s;pointer-events:none}
+        .presentation-hint.show{opacity:1}
+
+        @media(max-width:900px){
+            .main-title{font-size:2.5em}h2{font-size:1.6em}.slide{padding:25px 15px}.card{width:100%}
+            .redox-scene,.analogy-scene{width:100%}.atom{width:90px;height:90px;font-size:1.3em}
+            .p-element{width:42px;height:42px}
+        }
+    </style>
+</head>
+<body>
+<div class="bg-glow g1"></div><div class="bg-glow g2"></div><div class="bg-glow g3"></div>
+<canvas id="particles"></canvas>
+
+<button class="sound-toggle" id="soundBtn" onclick="toggleSound()" title="Sonido">&#128266;</button>
+<div class="theme-toggle"><span>&#127769;</span><div class="toggle-switch" onclick="toggleTheme()"><div class="toggle-knob"></div></div><span>&#9728;&#65039;</span></div>
+
+<div class="nav" id="mainNav"></div>
+<div class="progress-dots" id="progressDots"></div>
+<div class="presentation-hint" id="presHint">&#8592; &#8594; Flechas para navegar | ESPACIO para interactuar</div>
+
+<!-- 0: INICIO -->
+<div class="slide active" id="slide0">
+    <div class="main-title">OXIDACION<br>Y REDUCCION</div>
+    <p class="subtitle">Reacciones Redox</p>
+    <div class="hero-icon"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="nucleus"></div><div class="e-particle"></div><div class="e-particle"></div><div class="e-particle"></div></div>
+    <p style="font-size:1.2em;text-align:center;max-width:680px;color:rgba(255,255,255,.6)">Descubre como los electrones se transfieren entre atomos y por que estas reacciones son fundamentales en la vida cotidiana.</p>
+    <button class="btn-main" onclick="showSlide(1)" style="margin-top:20px"><span>Comenzar &#10148;</span></button>
+</div>
+
+<!-- 1: DEFINICIONES -->
+<div class="slide" id="slide1">
+    <h2>Que es Oxidacion y Reduccion?</h2>
+    <div class="cards">
+        <div class="card oxi"><div class="card-icon">&#9889;</div><h3 style="color:#ff6b6b">Oxidacion</h3><p>Un atomo <span class="def-tag pierde">PIERDE electrones</span></p><p>Su numero de oxidacion <span class="def-tag pierde">AUMENTA</span></p><p style="margin-top:10px;color:rgba(255,255,255,.5)">Quien se oxida = <strong style="color:#ff6b6b">agente reductor</strong></p></div>
+        <div class="card red"><div class="card-icon">&#10024;</div><h3 style="color:#48dbfb">Reduccion</h3><p>Un atomo <span class="def-tag gana">GANA electrones</span></p><p>Su numero de oxidacion <span class="def-tag gana">DISMINUYE</span></p><p style="margin-top:10px;color:rgba(255,255,255,.5)">Quien se reduce = <strong style="color:#48dbfb">agente oxidante</strong></p></div>
+    </div>
+    <div class="truco-box" style="margin-top:25px"><h3 style="letter-spacing:3px;text-transform:uppercase">Truco para recordar</h3><div class="big"><span class="oxi-text">PIERde=OXI</span> <span style="color:rgba(255,255,255,.2)">|</span> <span class="red-text">GAna=RED</span></div><p style="color:rgba(255,255,255,.55)">Nunca ocurre una sin la otra = <strong style="color:#a855f7">REDOX</strong></p></div>
+</div>
+
+<!-- 2: ANALOGIA -->
+<div class="slide" id="slide2">
+    <h2>Entendelo asi: como dar dinero</h2>
+    <p style="color:rgba(255,255,255,.5);margin-bottom:8px">Imagina que los electrones son monedas. Uno da, otro recibe.</p>
+    <div class="analogy-scene" id="analogyBox">
+        <div class="analogy-label left-label" id="anaLabelL">SE OXIDA<br><small>da sus monedas</small></div>
+        <div class="analogy-label right-label" id="anaLabelR">SE REDUCE<br><small>recibe monedas</small></div>
+        <div class="analogy-arrow" id="anaArrow">&#127881; monedas = electrones &#127881;</div>
+        <div class="person person-left" id="personL">
+            <span class="person-icon">&#129489;</span>
+            <div class="person-name" style="color:#ff6b6b">Zinc (Zn)</div>
+            <div class="person-wallet wallet-full" id="walletL">&#128176; &#128176;</div>
+        </div>
+        <div class="person person-right" id="personR">
+            <span class="person-icon">&#129489;</span>
+            <div class="person-name" style="color:#48dbfb">Cobre (Cu2+)</div>
+            <div class="person-wallet wallet-empty" id="walletR">vacio</div>
+        </div>
+        <div class="coin" id="coin1" style="left:155px;top:225px">e-</div>
+        <div class="coin" id="coin2" style="left:175px;top:260px">e-</div>
+        <div class="analogy-compare" id="anaCompare">
+            <div class="compare-row">
+                <div class="compare-item compare-oxi">&#129489; DA monedas = se OXIDA = pierde e-</div>
+                <div class="compare-item compare-red">&#129489; RECIBE monedas = se REDUCE = gana e-</div>
+            </div>
+        </div>
+    </div>
+    <p class="anim-text" id="anaText"></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <button class="btn-main" id="anaBtn" onclick="animAnalogy()"><span>&#9654; Ver analogia</span></button>
+        <button class="btn-secondary" id="anaReset" onclick="resetAnalogy()" style="display:none">&#8635; Reiniciar</button>
+    </div>
+</div>
+
+<!-- 3: ATOMO 3D -->
+<div class="slide" id="slide3">
+    <h2>Atomo en 3D</h2>
+    <p style="color:rgba(255,255,255,.5)">Arrastra con el mouse para rotar</p>
+    <div class="atom3d-container" id="atom3dWrap">
+        <div class="atom3d" id="atom3d">
+            <div class="nucleus3d"></div>
+            <div class="orbit3d"><div class="e3d"></div></div>
+            <div class="orbit3d"><div class="e3d"></div></div>
+            <div class="orbit3d"><div class="e3d"></div></div>
+            <div class="orbit3d"><div class="e3d"></div></div>
+        </div>
+    </div>
+    <div class="ejemplo-box" style="max-width:600px;text-align:center">
+        <p><strong style="color:#ffd32a">Nucleo:</strong> Protones (+) y neutrones</p>
+        <p><strong style="color:#48dbfb">Electrones:</strong> Orbitan alrededor del nucleo</p>
+        <p style="margin-top:8px;color:rgba(255,255,255,.6)">En redox, los electrones de las capas externas se <strong style="color:#ff6b6b">transfieren</strong> de un atomo a otro.</p>
+    </div>
+</div>
+
+<!-- 4: REGLAS DE NUMEROS DE OXIDACION -->
+<div class="slide" id="slide4">
+    <h2>Reglas de Numeros de Oxidacion</h2>
+    <p style="color:rgba(255,255,255,.45);margin-bottom:10px">Toca cada regla para ver ejemplos interactivos</p>
+    <div class="rules-grid" id="rulesGrid"></div>
+</div>
+
+<!-- 5: TABLA PERIODICA -->
+<div class="slide" id="slide5">
+    <h2>Tabla Periodica Interactiva</h2>
+    <p style="color:rgba(255,255,255,.45);margin-bottom:5px">Clic en un elemento para ver numeros de oxidacion</p>
+    <div style="max-width:920px;width:100%">
+        <div class="periodic-grid" id="periodicGrid"></div>
+        <div class="element-info" id="elementInfo"><p style="color:rgba(255,255,255,.4)">&#8593; Selecciona un elemento</p></div>
+    </div>
+</div>
+
+<!-- 6: SIMULACION -->
+<div class="slide" id="slide6">
+    <h2>Simulacion en vivo</h2>
+    <div class="reaction-selector">
+        <button class="reaction-btn active" onclick="selectReaction(0)">&#9889; Zn + Cu</button>
+        <button class="reaction-btn" onclick="selectReaction(1)">&#128293; Fe + O2</button>
+        <button class="reaction-btn" onclick="selectReaction(2)">&#128267; Na + Cl</button>
+    </div>
+    <div class="redox-scene" id="animBox">
+        <div class="scene-bg"></div>
+        <div class="scene-label oxi" id="labelOxi">OXIDACION<br><small>pierde e-</small></div>
+        <div class="scene-label red" id="labelRed">REDUCCION<br><small>gana e-</small></div>
+        <div class="scene-arrow" id="arrowLabel">&#9889; transferencia de electrones &#9889;</div>
+        <div class="electron-trail" id="trail1" style="top:200px"></div>
+        <div class="electron-trail" id="trail2" style="top:218px"></div>
+        <div class="atom atom-left" id="atomLeft">Zn</div>
+        <div class="atom atom-right" id="atomRight">Cu<sup style="font-size:.5em">2+</sup></div>
+        <div class="electron" id="e1" style="left:180px;top:125px">e-</div>
+        <div class="electron" id="e2" style="left:180px;top:235px">e-</div>
+        <div class="e-counter left" id="eCountLeft">e-: 2</div>
+        <div class="e-counter right" id="eCountRight">e-: 0</div>
+    </div>
+    <p class="anim-text" id="animText"></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <button class="btn-main" id="btnAnim" onclick="animarRedox()"><span>&#9654; Animar</span></button>
+        <button class="btn-secondary" id="btnReset" onclick="resetAnim()" style="display:none">&#8635; Reiniciar</button>
+    </div>
+</div>
+
+<!-- 7: EJEMPLOS -->
+<div class="slide" id="slide7">
+    <h2>Ejemplos</h2>
+    <div class="ejemplo-box">
+        <h3>1. Herrumbre</h3>
+        <div class="ecuacion">4Fe<span class="num-oxi sube">0&#10230;+3</span> + 3O<sub>2</sub><span class="num-oxi baja">0&#10230;-2</span> &#10230; 2Fe<sub>2</sub>O<sub>3</sub></div>
+        <table><tr><th>Elem</th><th>Antes</th><th>Despues</th><th>Proceso</th></tr><tr><td>Fe</td><td>0</td><td>+3</td><td style="color:#ff6b6b">&#9650; OXIDA</td></tr><tr><td>O</td><td>0</td><td>-2</td><td style="color:#48dbfb">&#9660; REDUCE</td></tr></table>
+    </div>
+    <div class="ejemplo-box">
+        <h3>2. Zinc + HCl</h3>
+        <div class="ecuacion">Zn<span class="num-oxi sube">0&#10230;+2</span> + 2HCl &#10230; ZnCl<sub>2</sub> + H<sub>2</sub><span class="num-oxi baja">+1&#10230;0</span></div>
+        <table><tr><th>Elem</th><th>Antes</th><th>Despues</th><th>Proceso</th></tr><tr><td>Zn</td><td>0</td><td>+2</td><td style="color:#ff6b6b">&#9650; OXIDA</td></tr><tr><td>H</td><td>+1</td><td>0</td><td style="color:#48dbfb">&#9660; REDUCE</td></tr></table>
+    </div>
+    <div class="ejemplo-box">
+        <h3>3. Vida cotidiana</h3>
+        <div class="cards" style="gap:15px"><div class="life-card"><div class="life-icon">&#129529;</div><strong style="color:#ff6b6b">Corrosion</strong><br><span style="color:rgba(255,255,255,.5);font-size:.9em">Clavo se oxida con aire</span></div><div class="life-card"><div class="life-icon">&#128267;</div><strong style="color:#48dbfb">Baterias</strong><br><span style="color:rgba(255,255,255,.5);font-size:.9em">Electrones = electricidad</span></div><div class="life-card"><div class="life-icon">&#129729;</div><strong style="color:#a855f7">Respiracion</strong><br><span style="color:rgba(255,255,255,.5);font-size:.9em">Glucosa se oxida = energia</span></div></div>
+    </div>
+</div>
+
+<!-- 8: PASO A PASO -->
+<div class="slide" id="slide8">
+    <h2>Como resolver un ejercicio</h2>
+    <div class="ejemplo-box" style="max-width:820px">
+        <div class="ecuacion" style="margin-bottom:8px">Cu + AgNO<sub>3</sub> &#10230; Cu(NO<sub>3</sub>)<sub>2</sub> + Ag</div>
+        <div id="pasos">
+            <div class="paso"><strong style="color:#a29bfe">&#10102;</strong> Asignar numeros de oxidacion: Cu=0, Ag=+1 &#10230; Cu=+2, Ag=0</div>
+            <div class="paso"><strong style="color:#ff6b6b">&#10103;</strong> Cu: 0&#10230;+2 (<span style="color:#ff6b6b">OXIDA</span>) | Ag: +1&#10230;0 (<span style="color:#48dbfb">REDUCE</span>)</div>
+            <div class="paso"><strong style="color:#48dbfb">&#10104;</strong> Semirreacciones: Cu&#10230;Cu<sup>2+</sup>+2e- | Ag<sup>+</sup>+e-&#10230;Ag</div>
+            <div class="paso"><strong style="color:#ffd32a">&#10105;</strong> Balancear: 2Ag<sup>+</sup>+2e-&#10230;2Ag</div>
+            <div class="paso"><strong style="color:#00c853">&#10106;</strong> <span style="color:#00c853;font-size:1.15em">Cu + 2AgNO<sub>3</sub> &#10230; Cu(NO<sub>3</sub>)<sub>2</sub> + 2Ag</span></div>
+        </div>
+        <div style="text-align:center;margin-top:15px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-main" onclick="mostrarPasos()"><span>&#9654; Siguiente</span></button>
+            <button class="btn-secondary" onclick="resetPasos()">&#8635; Reiniciar</button>
+        </div>
+    </div>
+</div>
+
+<!-- 9: PRACTICA GUIADA -->
+<div class="slide" id="slide9">
+    <h2>Practica Guiada</h2>
+    <p style="color:rgba(255,255,255,.45);margin-bottom:5px">Resuelve paso a paso. Si te equivocas, te explica por que.</p>
+    <div class="practice-progress" id="practiceProgress"></div>
+    <div id="practiceContainer"></div>
+    <div style="text-align:center;margin-top:10px">
+        <button class="btn-main" id="practiceBtn" onclick="startPractice()"><span>&#9654; Comenzar practica</span></button>
+    </div>
+</div>
+
+<!-- 10: NARRADOR -->
+<div class="slide" id="slide10">
+    <h2>Modo Narrador</h2>
+    <p style="color:rgba(255,255,255,.45);margin-bottom:5px">Escucha la explicacion con voz y sigue el texto resaltado</p>
+    <div class="narrator-box">
+        <div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:.9em;opacity:.6">Voz:</span>
+                <select id="voiceSelect" style="padding:8px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:Poppins;font-size:.9em;cursor:pointer"></select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:.9em;opacity:.6">Velocidad:</span>
+                <input type="range" id="voiceSpeed" min="0.5" max="1.5" step="0.1" value="0.9" style="width:100px;accent-color:#6c63ff">
+                <span id="speedLabel" style="font-size:.85em;opacity:.5">0.9x</span>
+            </div>
+        </div>
+        <div class="narrator-text" id="narratorText"></div>
+        <div class="narrator-progress"><div class="narrator-progress-bar" id="narratorBar"></div></div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+            <button class="btn-main" id="narratorBtn" onclick="toggleNarrator()"><span>&#9654; Iniciar</span></button>
+            <button class="btn-secondary" onclick="resetNarrator()">&#8635; Reiniciar</button>
+        </div>
+    </div>
+</div>
+
+<!-- 11: QUIZ -->
+<div class="slide" id="slide11">
+    <h2>Quiz Final</h2>
+    <div class="quiz-timer" id="quizTimer">00:00</div>
+    <div class="score-bar">
+        <div class="score-item score-correct" id="scoreCorrect">&#10003; 0</div>
+        <div class="score-item score-wrong" id="scoreWrong">&#10007; 0</div>
+        <div class="score-item score-time" id="scoreTime">&#9201; 0s</div>
+    </div>
+    <div id="quizContainer"></div>
+    <div class="final-screen" id="finalScreen">
+        <div class="trophy-3d" id="trophyIcon">&#127942;</div>
+        <div class="final-grade" id="finalGrade">100</div>
+        <div class="final-stars" id="finalStars"></div>
+        <div class="final-message" id="finalMessage"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-main" onclick="resetQuiz()" style="margin-top:15px"><span>&#8635; Reintentar</span></button>
+            <button class="btn-secondary" onclick="exportPDF()" style="margin-top:15px">&#128196; Exportar PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// ==================== AUDIO ====================
+let audioCtx=null,soundEnabled=true;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)()}
+function playSound(t){if(!soundEnabled)return;initAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+switch(t){case'click':o.frequency.value=800;g.gain.value=.08;o.start();o.stop(audioCtx.currentTime+.06);break;
+case'whoosh':o.type='sine';o.frequency.setValueAtTime(200,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,audioCtx.currentTime+.3);g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.4);o.start();o.stop(audioCtx.currentTime+.4);break;
+case'electron':o.type='sine';o.frequency.setValueAtTime(400,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(2000,audioCtx.currentTime+.6);o.frequency.exponentialRampToValueAtTime(300,audioCtx.currentTime+1.2);g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+1.2);o.start();o.stop(audioCtx.currentTime+1.2);break;
+case'explosion':o.type='sawtooth';o.frequency.setValueAtTime(150,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(30,audioCtx.currentTime+.5);g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.5);o.start();o.stop(audioCtx.currentTime+.5);break;
+case'correct':o.type='sine';o.frequency.setValueAtTime(523,audioCtx.currentTime);o.frequency.setValueAtTime(659,audioCtx.currentTime+.12);o.frequency.setValueAtTime(784,audioCtx.currentTime+.24);g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.5);o.start();o.stop(audioCtx.currentTime+.5);break;
+case'wrong':o.type='square';o.frequency.setValueAtTime(200,audioCtx.currentTime);o.frequency.setValueAtTime(150,audioCtx.currentTime+.15);g.gain.setValueAtTime(.07,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.35);o.start();o.stop(audioCtx.currentTime+.35);break;
+case'fanfare':[523,659,784,1047].forEach((f,i)=>{const oo=audioCtx.createOscillator(),gg=audioCtx.createGain();oo.connect(gg);gg.connect(audioCtx.destination);oo.type='sine';oo.frequency.value=f;gg.gain.setValueAtTime(.08,audioCtx.currentTime+i*.15);gg.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.15+.4);oo.start(audioCtx.currentTime+i*.15);oo.stop(audioCtx.currentTime+i*.15+.4)});break;
+case'step':o.type='sine';o.frequency.value=600+Math.random()*400;g.gain.setValueAtTime(.07,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.15);o.start();o.stop(audioCtx.currentTime+.15);break;
+case'coin':o.type='sine';o.frequency.setValueAtTime(1200,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(600,audioCtx.currentTime+.3);g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.3);o.start();o.stop(audioCtx.currentTime+.3);break}}
+function toggleSound(){soundEnabled=!soundEnabled;$('soundBtn').textContent=soundEnabled?'\u{1F50A}':'\u{1F507}';$('soundBtn').classList.toggle('muted',!soundEnabled);if(soundEnabled)playSound('click')}
+function toggleTheme(){document.body.classList.toggle('light');playSound('click')}
+
+// ==================== PARTICLES ====================
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let parts=[];
+function rCanvas(){canvas.width=innerWidth;canvas.height=innerHeight}rCanvas();addEventListener('resize',rCanvas);
+class P{constructor(){this.r()}r(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.s=Math.random()*2+.5;this.sx=(Math.random()-.5)*.4;this.sy=(Math.random()-.5)*.4;this.o=Math.random()*.4+.1;this.c=['#6c63ff','#48dbfb','#ff6b6b','#ffd32a','#a855f7'][Math.floor(Math.random()*5)]}u(){this.x+=this.sx;this.y+=this.sy;if(this.x<0||this.x>canvas.width||this.y<0||this.y>canvas.height)this.r()}d(){ctx.beginPath();ctx.arc(this.x,this.y,this.s,0,Math.PI*2);ctx.fillStyle=this.c;ctx.globalAlpha=this.o;ctx.fill();ctx.globalAlpha=1}}
+for(let i=0;i<60;i++)parts.push(new P);
+function aParts(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);ctx.strokeStyle=`rgba(108,99,255,${.05*(1-d/100)})`;ctx.lineWidth=.5;ctx.stroke()}}parts.forEach(p=>{p.u();p.d()});requestAnimationFrame(aParts)}aParts();
+
+// ==================== NAV ====================
+const slideNames=['Inicio','Definiciones','Analogia','Atomo 3D','Reglas','Tabla','Simulacion','Ejemplos','Resolver','Practica','Narrador','Quiz'];
+const totalSlides=slideNames.length;let currentSlide=0;
+const nav=$('mainNav'),dotsC=$('progressDots');
+slideNames.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===0?'active':'';b.onclick=()=>showSlide(i);nav.appendChild(b);const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.onclick=()=>showSlide(i);dotsC.appendChild(d)});
+function showSlide(n){playSound('whoosh');currentSlide=n;document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.progress-dots .dot').forEach(d=>d.classList.remove('active'));document.getElementById('slide'+n).classList.add('active');nav.children[n].classList.add('active');dotsC.children[n].classList.add('active');const h=$('presHint');h.classList.add('show');setTimeout(()=>h.classList.remove('show'),2e3);if(n===11&&!quizStarted)startQuiz();window.scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&currentSlide<totalSlides-1)showSlide(currentSlide+1);if(e.key==='ArrowLeft'&&currentSlide>0)showSlide(currentSlide-1);if(e.key===' '&&currentSlide===2){e.preventDefault();animAnalogy()}if(e.key===' '&&currentSlide===6){e.preventDefault();animarRedox()}if(e.key===' '&&currentSlide===8){e.preventDefault();mostrarPasos()}});
+
+// ==================== ANALOGY ====================
+let anaState=0;
+function animAnalogy(){
+    if(anaState===0){$('anaLabelL').classList.add('visible');$('anaLabelR').classList.add('visible');$('anaText').innerHTML='El <strong style="color:#ff6b6b">Zinc</strong> tiene 2 monedas (electrones) que le va a dar al <strong style="color:#48dbfb">Cobre</strong>...';$('anaBtn').innerHTML='<span>&#9654; Dar monedas</span>';playSound('click');anaState=1}
+    else if(anaState===1){$('anaArrow').classList.add('visible');$('coin1').style.left='580px';$('coin1').style.top='225px';$('coin2').style.left='600px';$('coin2').style.top='260px';playSound('coin');setTimeout(()=>playSound('coin'),400);$('walletL').textContent='vacio';$('walletL').className='person-wallet wallet-empty';setTimeout(()=>{$('walletR').innerHTML='&#128176; &#128176;';$('walletR').className='person-wallet wallet-received'},1500);$('anaText').innerHTML='&#127881; Las monedas (electrones) viajan del Zinc al Cobre...';$('anaBtn').innerHTML='<span>&#9654; Ver comparacion</span>';anaState=2}
+    else if(anaState===2){$('coin1').classList.add('sent');$('coin2').classList.add('sent');$('anaCompare').classList.add('visible');$('anaText').innerHTML='<strong style="color:#00c853">&#10003; Asi de simple!</strong> Quien <strong style="color:#ff6b6b">DA</strong> monedas = OXIDA. Quien <strong style="color:#48dbfb">RECIBE</strong> = REDUCE.';playSound('correct');createConfetti();$('anaBtn').style.display='none';$('anaReset').style.display='inline-block';anaState=3}}
+function resetAnalogy(){anaState=0;$('coin1').style.cssText='left:155px;top:225px';$('coin1').classList.remove('sent');$('coin2').style.cssText='left:175px;top:260px';$('coin2').classList.remove('sent');$('walletL').innerHTML='&#128176; &#128176;';$('walletL').className='person-wallet wallet-full';$('walletR').textContent='vacio';$('walletR').className='person-wallet wallet-empty';['anaLabelL','anaLabelR','anaArrow','anaCompare'].forEach(id=>$(id).classList.remove('visible'));$('anaText').innerHTML='';$('anaBtn').innerHTML='<span>&#9654; Ver analogia</span>';$('anaBtn').style.display='inline-block';$('anaReset').style.display='none'}
+
+// ==================== REDOX ANIM ====================
+const reactions=[
+{left:'Zn',right:'Cu<sup style="font-size:.5em">2+</sup>',lr:'Zn<sup style="font-size:.5em">2+</sup>',rr:'Cu',el:2,d1:'El <strong style="color:#ff6b6b">Zinc</strong> perdera 2 electrones...',d2:'&#9889; Electrones viajan del <strong style="color:#ff6b6b">Zn</strong> al <strong style="color:#48dbfb">Cu</strong>...',d3:'Zn se <strong style="color:#ff6b6b">oxido</strong> y Cu<sup>2+</sup> se <strong style="color:#48dbfb">redujo</strong>'},
+{left:'Fe',right:'O',lr:'Fe<sup style="font-size:.5em">3+</sup>',rr:'O<sup style="font-size:.5em">2-</sup>',el:3,d1:'El <strong style="color:#ff6b6b">Hierro</strong> perdera 3 electrones...',d2:'&#128293; Electrones del <strong style="color:#ff6b6b">Fe</strong> al <strong style="color:#48dbfb">O</strong>...',d3:'Esto forma la <strong style="color:#ff6b6b">HERRUMBRE</strong>!'},
+{left:'Na',right:'Cl',lr:'Na<sup style="font-size:.5em">+</sup>',rr:'Cl<sup style="font-size:.5em">-</sup>',el:1,d1:'El <strong style="color:#ff6b6b">Sodio</strong> perdera 1 electron...',d2:'&#128267; Electron del <strong style="color:#ff6b6b">Na</strong> al <strong style="color:#48dbfb">Cl</strong>...',d3:'Esto forma la <strong style="color:#ffd32a">SAL</strong>!'}];
+let cReaction=0,animState=0;
+function selectReaction(i){cReaction=i;document.querySelectorAll('.reaction-btn').forEach((b,j)=>b.classList.toggle('active',j===i));resetAnim();$('atomLeft').innerHTML=reactions[i].left;$('atomRight').innerHTML=reactions[i].right;playSound('click')}
+function animarRedox(){const r=reactions[cReaction];
+if(animState===0){$('labelOxi').classList.add('visible');$('labelRed').classList.add('visible');$('eCountLeft').classList.add('visible');$('eCountRight').classList.add('visible');$('eCountLeft').textContent=`e-: ${r.el}`;$('eCountRight').textContent='e-: 0';$('animText').innerHTML=r.d1;$('btnAnim').innerHTML='<span>&#9654; Transferir</span>';playSound('click');animState=1}
+else if(animState===1){$('arrowLabel').classList.add('visible');$('trail1').classList.add('visible');$('trail2').classList.add('visible');$('e1').classList.add('moving');$('e2').classList.add('moving');$('e1').style.left='650px';$('e2').style.left='650px';$('atomLeft').classList.add('excited-oxi');$('atomLeft').innerHTML=r.lr;$('eCountLeft').textContent='e-: 0';let c=0;const ci=setInterval(()=>{c++;$('eCountRight').textContent=`e-: ${c}`;if(c>=r.el)clearInterval(ci)},600);createSparks($('animBox'),210,210,'#ff6b6b',15);playSound('electron');$('animText').innerHTML=r.d2;$('btnAnim').innerHTML='<span>&#9654; Resultado</span>';animState=2}
+else if(animState===2){$('atomRight').classList.add('excited-red');$('atomRight').innerHTML=r.rr;$('e1').classList.add('absorbed');$('e2').classList.add('absorbed');createSparks($('animBox'),680,210,'#48dbfb',22);createSparks($('animBox'),680,210,'#ffd32a',10);playSound('explosion');$('animText').innerHTML=`<strong style="color:#00c853">&#10003;</strong> ${r.d3}`;$('btnAnim').style.display='none';$('btnReset').style.display='inline-block';animState=3}}
+function resetAnim(){const r=reactions[cReaction];['e1','e2'].forEach(id=>{const e=$(id);e.style.left='180px';e.className='electron'});$('atomLeft').innerHTML=r.left;$('atomLeft').className='atom atom-left';$('atomRight').innerHTML=r.right;$('atomRight').className='atom atom-right';['labelOxi','labelRed','arrowLabel','trail1','trail2','eCountLeft','eCountRight'].forEach(id=>$(id).classList.remove('visible'));$('animText').innerHTML='';$('btnAnim').innerHTML='<span>&#9654; Animar</span>';$('btnAnim').style.display='inline-block';$('btnReset').style.display='none';animState=0}
+function createSparks(parent,x,y,c,n){for(let i=0;i<n;i++){const sp=document.createElement('div');sp.className='spark';sp.style.cssText=`left:${x}px;top:${y}px;background:${c};box-shadow:0 0 6px ${c}`;parent.appendChild(sp);const a=(Math.PI*2*i)/n,d=40+Math.random()*80;sp.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:600+Math.random()*400,easing:'cubic-bezier(0,.5,.5,1)'}).onfinish=()=>sp.remove()}}
+
+// ==================== 3D ATOM ====================
+(function(){const wrap=$('atom3dWrap'),at=$('atom3d');let drag=false,rx=15,ry=0,mx,my;
+wrap.onmousedown=e=>{drag=true;at.classList.add('paused');mx=e.clientX;my=e.clientY};
+document.onmousemove=e=>{if(!drag)return;ry+=(e.clientX-mx)*.5;rx-=(e.clientY-my)*.5;at.style.transform=`rotateY(${ry}deg) rotateX(${rx}deg)`;mx=e.clientX;my=e.clientY};
+document.onmouseup=()=>{drag=false}})();
+
+// ==================== RULES ====================
+const rulesData=[
+{num:'1',color:'#ff6b6b',title:'Elemento puro = 0',desc:'Todo elemento que esta SOLO (sin combinar) tiene numero de oxidacion 0.',examples:[{lbl:'Fe = 0',note:'Hierro metalico puro'},{lbl:'O₂ = 0',note:'Oxigeno gaseoso puro'},{lbl:'Na = 0',note:'Sodio metalico puro'},{lbl:'H₂ = 0',note:'Hidrogeno gaseoso puro'}]},
+{num:'2',color:'#48dbfb',title:'Oxigeno = -2 (casi siempre)',desc:'El oxigeno tiene -2 en la mayoria de compuestos. Excepcion: en peroxidos (H₂O₂) es -1.',examples:[{lbl:'H₂O → O = -2',note:'Agua'},{lbl:'CO₂ → O = -2',note:'Dioxido de carbono'},{lbl:'Fe₂O₃ → O = -2',note:'Oxido de hierro'},{lbl:'H₂O₂ → O = -1',note:'Peroxido (excepcion!)'}]},
+{num:'3',color:'#ffd32a',title:'Hidrogeno = +1 (casi siempre)',desc:'El hidrogeno tiene +1 con no metales. Excepcion: con metales (hidruros) es -1.',examples:[{lbl:'H₂O → H = +1',note:'Con oxigeno'},{lbl:'HCl → H = +1',note:'Con cloro'},{lbl:'NaH → H = -1',note:'Hidruro de sodio (excepcion!)'}]},
+{num:'4',color:'#a855f7',title:'Metales del grupo IA = +1',desc:'Los metales alcalinos (Li, Na, K, etc.) SIEMPRE tienen +1 en compuestos.',examples:[{lbl:'NaCl → Na = +1',note:'Sal de mesa'},{lbl:'KOH → K = +1',note:'Hidroxido de potasio'},{lbl:'Li₂O → Li = +1',note:'Oxido de litio'}]},
+{num:'5',color:'#00c853',title:'Metales del grupo IIA = +2',desc:'Los metales alcalinoterreos (Mg, Ca, Ba, etc.) SIEMPRE tienen +2 en compuestos.',examples:[{lbl:'MgCl₂ → Mg = +2',note:'Cloruro de magnesio'},{lbl:'CaO → Ca = +2',note:'Oxido de calcio'},{lbl:'BaSO₄ → Ba = +2',note:'Sulfato de bario'}]},
+{num:'6',color:'#fd79a8',title:'Fluor = -1 (SIEMPRE)',desc:'El fluor es el elemento mas electronegativo. SIEMPRE tiene -1. Sin excepciones.',examples:[{lbl:'HF → F = -1',note:'Acido fluorhidrico'},{lbl:'NaF → F = -1',note:'Fluoruro de sodio'},{lbl:'OF₂ → F = -1',note:'Incluso con oxigeno!'}]},
+{num:'7',color:'#e17055',title:'La suma total = carga del compuesto',desc:'En un compuesto neutro, la suma de todos los numeros de oxidacion = 0. En un ion, la suma = la carga del ion.',examples:[{lbl:'H₂O: 2(+1)+(-2) = 0',note:'Compuesto neutro'},{lbl:'NaCl: (+1)+(-1) = 0',note:'Compuesto neutro'},{lbl:'SO₄²⁻: S+4(-2) = -2',note:'Ion sulfato, S = +6'}]}
+];
+
+const rg=$('rulesGrid');
+rulesData.forEach((r,idx)=>{
+    const card=document.createElement('div');
+    card.className='rule-card';
+    card.innerHTML=`
+        <div class="rule-header">
+            <div class="rule-num" style="background:${r.color}22;color:${r.color};border:2px solid ${r.color}55">${r.num}</div>
+            <div class="rule-title">${r.title}</div>
+            <div class="rule-arrow">&#10148;</div>
+        </div>
+        <div class="rule-detail">
+            <p style="margin-bottom:10px;opacity:.7;font-size:.95em">${r.desc}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+                ${r.examples.map(ex=>`<span class="rule-example" title="${ex.note}" onclick="event.stopPropagation();this.classList.toggle('highlight');playSound('click')">${ex.lbl}</span>`).join('')}
+            </div>
+        </div>`;
+    card.onclick=()=>{
+        const wasOpen=card.classList.contains('open');
+        document.querySelectorAll('.rule-card').forEach(c=>c.classList.remove('open'));
+        if(!wasOpen){card.classList.add('open');playSound('step')}else{playSound('click')}
+    };
+    rg.appendChild(card);
+});
+
+// ==================== PERIODIC TABLE ====================
+const elems=[{s:'H',n:'Hidrogeno',z:1,o:['+1','-1'],t:'nonmetal'},{s:'He',n:'Helio',z:2,o:['0'],t:'noble'},{s:'Li',n:'Litio',z:3,o:['+1'],t:'metal'},{s:'Be',n:'Berilio',z:4,o:['+2'],t:'metal'},{s:'C',n:'Carbono',z:6,o:['-4','+4'],t:'nonmetal'},{s:'N',n:'Nitrogeno',z:7,o:['-3','+5'],t:'nonmetal'},{s:'O',n:'Oxigeno',z:8,o:['-2'],t:'nonmetal'},{s:'F',n:'Fluor',z:9,o:['-1'],t:'nonmetal'},{s:'Na',n:'Sodio',z:11,o:['+1'],t:'metal'},{s:'Mg',n:'Magnesio',z:12,o:['+2'],t:'metal'},{s:'Al',n:'Aluminio',z:13,o:['+3'],t:'metal'},{s:'S',n:'Azufre',z:16,o:['-2','+4','+6'],t:'nonmetal'},{s:'Cl',n:'Cloro',z:17,o:['-1','+7'],t:'nonmetal'},{s:'K',n:'Potasio',z:19,o:['+1'],t:'metal'},{s:'Ca',n:'Calcio',z:20,o:['+2'],t:'metal'},{s:'Fe',n:'Hierro',z:26,o:['+2','+3'],t:'metal'},{s:'Cu',n:'Cobre',z:29,o:['+1','+2'],t:'metal'},{s:'Zn',n:'Zinc',z:30,o:['+2'],t:'metal'},{s:'Ag',n:'Plata',z:47,o:['+1'],t:'metal'},{s:'Au',n:'Oro',z:79,o:['+1','+3'],t:'metal'},{s:'Mn',n:'Manganeso',z:25,o:['+2','+7'],t:'metal'},{s:'Cr',n:'Cromo',z:24,o:['+3','+6'],t:'metal'},{s:'Sn',n:'Estano',z:50,o:['+2','+4'],t:'metal'},{s:'Pb',n:'Plomo',z:82,o:['+2','+4'],t:'metal'}];
+const pg=$('periodicGrid');
+elems.forEach(el=>{const d=document.createElement('div');d.className=`p-element ${el.t}`;d.innerHTML=`<span class="p-num">${el.z}</span><span class="symbol">${el.s}</span>`;d.onclick=()=>{playSound('click');const tc={metal:'#ff6b6b',nonmetal:'#48dbfb',noble:'#a855f7'},tn={metal:'Metal',nonmetal:'No metal',noble:'Gas noble'};$('elementInfo').innerHTML=`<div style="font-family:Orbitron;font-size:2em;color:${tc[el.t]}">${el.s}</div><div style="font-size:1.2em;font-weight:700">${el.n} (Z=${el.z})</div><div style="color:${tc[el.t]}">${tn[el.t]}</div><div style="margin-top:8px">Oxidacion: <strong style="font-size:1.2em">${el.o.join(', ')}</strong></div>`};pg.appendChild(d)});
+
+// ==================== PASO A PASO ====================
+let pasoAct=0;
+function mostrarPasos(){const p=document.querySelectorAll('.paso');if(pasoAct<p.length){p[pasoAct].classList.add('show');playSound('step');pasoAct++}}
+function resetPasos(){document.querySelectorAll('.paso').forEach(p=>p.classList.remove('show'));pasoAct=0;playSound('click')}
+
+// ==================== PRACTICA GUIADA ====================
+const practiceExercises=[
+{eq:'Mg + Cl₂ → MgCl₂',questions:[
+    {q:'Numero de oxidacion del Mg ANTES?',opts:['0','+1','+2','-2'],correct:0,explain:'Todo elemento puro (solo) tiene numero de oxidacion 0. (Regla 1)'},
+    {q:'Numero de oxidacion del Mg DESPUES en MgCl₂?',opts:['-2','0','+1','+2'],correct:3,explain:'En MgCl₂, cada Cl es -1 y hay 2 (-2 total). Para que sume 0, Mg = +2. (Regla 7)'},
+    {q:'Mg subio de 0 a +2. Que le paso?',opts:['Se redujo','Se oxido','No cambio'],correct:1,explain:'Subio su numero (0→+2) = perdio electrones = se OXIDO.'},
+    {q:'Cl bajo de 0 a -1. Que le paso?',opts:['Se oxido','Se redujo','Se evaporo'],correct:1,explain:'Bajo su numero (0→-1) = gano electrones = se REDUJO.'},
+    {q:'Quien es el agente reductor?',opts:['Cl','Mg','Ambos'],correct:1,explain:'Mg se oxida, y al hacerlo permite que Cl se reduzca. Mg = agente REDUCTOR.'}
+]},
+{eq:'2Na + 2H₂O → 2NaOH + H₂',questions:[
+    {q:'Numero de oxidacion del Na puro?',opts:['+1','0','-1','+2'],correct:1,explain:'El sodio metalico puro siempre es 0. (Regla 1)'},
+    {q:'Numero de oxidacion del Na en NaOH?',opts:['0','-1','+1','+2'],correct:2,explain:'En NaOH, el Na es +1. Los metales del grupo IA siempre son +1. (Regla 4)'},
+    {q:'Na paso de 0 a +1. Se oxido o redujo?',opts:['Se redujo','Se oxido'],correct:1,explain:'Subio de 0 a +1 = perdio 1 electron = se OXIDO.'},
+    {q:'El H en H₂O tiene +1. En H₂ tiene 0. Que le paso?',opts:['Se oxido','Se redujo','Nada'],correct:1,explain:'Bajo de +1 a 0 = gano electrones = se REDUJO.'},
+    {q:'Cuantos electrones perdio cada Na?',opts:['0','1','2','3'],correct:1,explain:'Paso de 0 a +1 = perdio exactamente 1 electron.'}
+]},
+{eq:'Fe₂O₃ + 3CO → 2Fe + 3CO₂',questions:[
+    {q:'Numero de oxidacion del Fe en Fe₂O₃?',opts:['0','+2','+3','-3'],correct:2,explain:'O = -2, hay 3 oxigenos (-6). Para 2 hierros: +6/2 = +3 cada uno. (Reglas 2 y 7)'},
+    {q:'Numero de oxidacion del Fe puro (producto)?',opts:['+3','+2','-1','0'],correct:3,explain:'Hierro puro = 0. (Regla 1)'},
+    {q:'Fe paso de +3 a 0. Que le paso?',opts:['Se oxido','Se redujo'],correct:1,explain:'Bajo de +3 a 0 = gano 3 electrones = se REDUJO.'},
+    {q:'C en CO tiene +2. En CO₂ tiene +4. Que paso?',opts:['Se redujo','Se oxido','Nada'],correct:1,explain:'Subio de +2 a +4 = perdio electrones = se OXIDO. CO es el agente reductor.'},
+    {q:'Esta reaccion sirve para...',opts:['Hacer sal','Obtener hierro del mineral','Crear agua'],correct:1,explain:'Correcto! Los altos hornos usan esto para extraer hierro de Fe₂O₃.'}
+]}];
+let pExIdx=0,pQIdx=0,pResults=[];
+function startPractice(){pExIdx=0;pQIdx=0;pResults=[];$('practiceBtn').style.display='none';showPracticeExercise()}
+function showPracticeExercise(){if(pExIdx>=practiceExercises.length){$('practiceContainer').innerHTML=`<div class="ejemplo-box" style="text-align:center;animation:slideIn .5s"><h3 style="color:#00c853">&#10003; Terminaste la practica!</h3><p>Correctas: <strong>${pResults.filter(r=>r).length}/${pResults.length}</strong></p><button class="btn-main" onclick="pExIdx=0;pQIdx=0;pResults=[];showPracticeExercise()" style="margin-top:12px"><span>&#8635; Repetir</span></button></div>`;return}
+pQIdx=0;const prog=$('practiceProgress');prog.innerHTML='';
+practiceExercises.forEach((_,i)=>{const d=document.createElement('div');d.className='practice-dot'+(i===pExIdx?' current':i<pExIdx?' done-good':'');prog.appendChild(d)});
+showPracticeQuestion()}
+function showPracticeQuestion(){const ex=practiceExercises[pExIdx];if(pQIdx>=ex.questions.length){pExIdx++;showPracticeExercise();return}
+const q=ex.questions[pQIdx];
+$('practiceContainer').innerHTML=`
+<div class="practice-exercise">
+    <span style="color:rgba(255,255,255,.4);font-size:.85em">Ejercicio ${pExIdx+1}/${practiceExercises.length} — Pregunta ${pQIdx+1}/${ex.questions.length}</span>
+    <div class="practice-eq">${ex.eq}</div>
+    <div class="practice-q">
+        <h4>${q.q}</h4>
+        <div class="practice-options" id="pOpts">
+            ${q.opts.map((o,i)=>`<button class="practice-opt" onclick="answerPractice(${i},${q.correct},'${q.explain.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
+        </div>
+        <div class="practice-feedback" id="pFeedback"></div>
+    </div>
+</div>`}
+function answerPractice(chosen,correct,explain){const opts=document.querySelectorAll('.practice-opt'),fb=$('pFeedback');opts.forEach((o,i)=>{o.classList.add('disabled');if(i===correct)o.classList.add('correct');if(i===chosen&&i!==correct)o.classList.add('wrong')});
+if(chosen===correct){fb.className='practice-feedback show good';fb.innerHTML=`<strong>&#10003; Correcto!</strong> ${explain}`;playSound('correct');pResults.push(true)}
+else{fb.className='practice-feedback show bad';fb.innerHTML=`<strong>&#10007; No exactamente.</strong> ${explain}`;playSound('wrong');pResults.push(false)}
+setTimeout(()=>{pQIdx++;showPracticeQuestion()},2800)}
+
+// ==================== NARRATOR WITH VOICE ====================
+const narSentences=[
+'Las reacciones de oxidación y reducción, también conocidas como reacciones REDOX, son procesos químicos en los que se transfieren electrones entre átomos.',
+'Cuando un átomo pierde electrones, decimos que se oxida. Su número de oxidación aumenta.',
+'Cuando un átomo gana electrones, decimos que se reduce. Su número de oxidación disminuye.',
+'Estos dos procesos siempre ocurren al mismo tiempo. Nunca hay oxidación sin reducción.',
+'El átomo que se oxida se llama agente reductor, porque permite que otro se reduzca.',
+'El átomo que se reduce se llama agente oxidante.',
+'Estas reacciones están por todos lados.',
+'Las baterías de tu celular funcionan con reacciones redox.',
+'La corrosión del hierro es oxidación.',
+'Tu respiración es un proceso redox donde la glucosa se oxida para darte energía.',
+'Incluso la fotosíntesis de las plantas es una reacción redox.'
+];
+const narScript=narSentences.join(' ');
+const words=narScript.split(' ');let narIdx=0,narRunning=false,narPaused=false;
+let speechSynth=window.speechSynthesis;
+let narUtterance=null;
+let spanVoices=[];
+let currentSentence=0;
+
+// Build word spans
+$('narratorText').innerHTML=words.map((w,i)=>`<span class="narrator-word" id="nw${i}">${w} </span>`).join('');
+
+// Voice selector
+function loadVoices(){
+    const allV=speechSynth.getVoices();
+    spanVoices=allV.filter(v=>v.lang.startsWith('es'));
+    // If no Spanish voices, show all
+    if(spanVoices.length===0) spanVoices=allV;
+    const sel=$('voiceSelect');
+    sel.innerHTML='';
+    spanVoices.forEach((v,i)=>{
+        const opt=document.createElement('option');
+        opt.value=i;
+        // Clean up the name
+        let name=v.name.replace('Microsoft ','').replace('Google ','').replace(' Online (Natural)','').replace(' - Spanish (Mexico)','').replace(' - Spanish (Spain)','');
+        opt.textContent=name+(v.lang.includes('mx')||v.lang.includes('MX')||v.name.toLowerCase().includes('mexico')?' (MX)':v.lang.includes('es-ES')||v.name.toLowerCase().includes('spain')?' (ES)':'');
+        // Prefer natural/neural voices
+        if(v.name.toLowerCase().includes('natural')||v.name.toLowerCase().includes('neural')) opt.textContent+=' ★';
+        sel.appendChild(opt);
+    });
+    // Try to select a good default: prefer Mexican Spanish, natural voice
+    const preferred=spanVoices.findIndex(v=>(v.name.toLowerCase().includes('natural')||v.name.toLowerCase().includes('neural'))&&v.lang.includes('es'));
+    const mexican=spanVoices.findIndex(v=>v.lang.includes('es-MX')||v.lang.includes('es_MX')||v.name.toLowerCase().includes('mexico'));
+    if(preferred>=0) sel.value=preferred;
+    else if(mexican>=0) sel.value=mexican;
+}
+loadVoices();
+speechSynth.onvoiceschanged=loadVoices;
+
+$('voiceSpeed').oninput=function(){$('speedLabel').textContent=this.value+'x'};
+
+function getWordIdxForCharIdx(charIdx){
+    let total=0;
+    for(let i=0;i<words.length;i++){
+        total+=words[i].length+1;
+        if(charIdx<total) return i;
+    }
+    return words.length-1;
+}
+
+function highlightUpTo(wordIdx){
+    for(let i=0;i<words.length;i++){
+        const el=$('nw'+i);
+        if(i<wordIdx){el.classList.remove('active');el.classList.add('done')}
+        else if(i===wordIdx){el.classList.add('active');el.classList.remove('done');el.scrollIntoView({behavior:'smooth',block:'center'})}
+        else{el.classList.remove('active','done')}
+    }
+    $('narratorBar').style.width=((wordIdx+1)/words.length*100)+'%';
+    narIdx=wordIdx;
+}
+
+function speakSentence(idx){
+    if(idx>=narSentences.length){
+        narRunning=false;
+        $('narratorBtn').innerHTML='<span>&#10003; Terminado</span>';
+        // Mark all done
+        for(let i=0;i<words.length;i++){$('nw'+i).classList.remove('active');$('nw'+i).classList.add('done')}
+        $('narratorBar').style.width='100%';
+        playSound('correct');
+        return;
+    }
+    currentSentence=idx;
+    // Calculate word offset for this sentence
+    let wordOffset=0;
+    for(let s=0;s<idx;s++) wordOffset+=narSentences[s].split(' ').length;
+    const sentWords=narSentences[idx].split(' ');
+
+    narUtterance=new SpeechSynthesisUtterance(narSentences[idx]);
+    narUtterance.lang='es-MX';
+    const selIdx=parseInt($('voiceSelect').value);
+    if(spanVoices[selIdx]) narUtterance.voice=spanVoices[selIdx];
+    narUtterance.rate=parseFloat($('voiceSpeed').value);
+    narUtterance.pitch=1;
+
+    // Highlight words as they're spoken
+    narUtterance.onboundary=function(e){
+        if(e.name==='word'){
+            // Find which word in this sentence
+            const charIdx=e.charIndex;
+            let wIdx=0,total=0;
+            for(let i=0;i<sentWords.length;i++){
+                if(charIdx<=total) break;
+                total+=sentWords[i].length+1;
+                wIdx=i+1;
+            }
+            if(wIdx>=sentWords.length) wIdx=sentWords.length-1;
+            highlightUpTo(wordOffset+wIdx);
+        }
+    };
+
+    narUtterance.onend=function(){
+        // Mark all words of this sentence as done
+        for(let i=0;i<sentWords.length;i++){
+            const el=$('nw'+(wordOffset+i));
+            if(el){el.classList.remove('active');el.classList.add('done')}
+        }
+        if(narRunning&&!narPaused) speakSentence(idx+1);
+    };
+
+    // Highlight first word
+    highlightUpTo(wordOffset);
+    speechSynth.speak(narUtterance);
+}
+
+function toggleNarrator(){
+    if(narRunning&&!narPaused){
+        // Pause
+        speechSynth.pause();
+        narPaused=true;
+        $('narratorBtn').innerHTML='<span>&#9654; Continuar</span>';
+    } else if(narRunning&&narPaused){
+        // Resume
+        speechSynth.resume();
+        narPaused=false;
+        $('narratorBtn').innerHTML='<span>&#10074;&#10074; Pausar</span>';
+    } else {
+        // Start
+        narRunning=true;
+        narPaused=false;
+        $('narratorBtn').innerHTML='<span>&#10074;&#10074; Pausar</span>';
+        speechSynth.cancel();
+        speakSentence(currentSentence);
+    }
+}
+
+function resetNarrator(){
+    speechSynth.cancel();
+    narRunning=false;
+    narPaused=false;
+    narIdx=0;
+    currentSentence=0;
+    document.querySelectorAll('.narrator-word').forEach(w=>w.classList.remove('active','done'));
+    $('narratorBar').style.width='0';
+    $('narratorBtn').innerHTML='<span>&#9654; Iniciar</span>';
+}
+
+// ==================== QUIZ ====================
+const quizQ=[
+{q:'Que significa OXIDARSE?',o:['Ganar electrones','Perder electrones','Ganar protones','Perder neutrones'],c:1},
+{q:'En Zn + CuSO₄, quien se oxida?',o:['Cobre','Zinc','Azufre','Oxigeno'],c:1},
+{q:'Como se llama quien se oxida?',o:['Agente oxidante','Agente reductor','Catalizador','Neutro'],c:1},
+{q:'Si un atomo pasa de +1 a 0...',o:['Se oxido','Se redujo','No cambio','Se ionizo'],c:1},
+{q:'Los electrones en redox se...',o:['Destruyen','Crean','Transfieren','Evaporan'],c:2},
+{q:'Numero de oxidacion del O es...',o:['+2','-1','0','-2'],c:3},
+{q:'En la herrumbre, el Fe...',o:['Se reduce','Se oxida','No cambia','Se sublima'],c:1},
+{q:'REDOX abrevia...',o:['Reduccion+Oxidacion','Reaccion doble','Red extrema','Reorganizacion'],c:0},
+{q:'Un elemento puro tiene oxidacion...',o:['+1','-1','0','+2'],c:2},
+{q:'El fluor SIEMPRE tiene...',o:['+1','-2','0','-1'],c:3}];
+let sQ=[],cQ=0,corr=0,wrng=0,quizStarted=false,qTimer=null,qSec=0;
+function shuffleArr(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function startQuiz(){quizStarted=true;corr=0;wrng=0;qSec=0;cQ=0;sQ=shuffleArr(quizQ);$('finalScreen').classList.remove('show');$('quizContainer').style.display='block';updateQS();showQQ();if(qTimer)clearInterval(qTimer);qTimer=setInterval(()=>{qSec++;const m=String(Math.floor(qSec/60)).padStart(2,'0'),s=String(qSec%60).padStart(2,'0');$('quizTimer').textContent=`${m}:${s}`;$('quizTimer').classList.toggle('danger',qSec>60);$('scoreTime').textContent=`\u23F1 ${qSec}s`},1e3)}
+function showQQ(){if(cQ>=sQ.length){endQuiz();return}const q=sQ[cQ];$('quizContainer').innerHTML=`<div class="ejemplo-box" style="animation:slideIn .5s"><h3 style="margin-bottom:4px;color:rgba(255,255,255,.4);font-size:.85em">Pregunta ${cQ+1}/${sQ.length}</h3><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="quiz-option" onclick="ansQ(this,${i===q.c})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}<div class="quiz-result" id="qR"></div></div>`}
+function ansQ(btn,ok){const opts=btn.parentElement.querySelectorAll('.quiz-option');opts.forEach((o,i)=>{o.style.pointerEvents='none';o.style.opacity='.4'});btn.style.opacity='1';if(ok){btn.classList.add('correct');$('qR').innerHTML='<span style="color:#00c853">&#10003; Correcto!</span>';corr++;playSound('correct');createConfetti()}else{btn.classList.add('wrong');$('qR').innerHTML='<span style="color:#ff4444">&#10007; Incorrecto</span>';wrng++;playSound('wrong');const q=sQ[cQ];opts[q.c].classList.add('correct');opts[q.c].style.opacity='1'}updateQS();setTimeout(()=>{cQ++;showQQ()},1300)}
+function updateQS(){$('scoreCorrect').textContent=`\u2713 ${corr}`;$('scoreWrong').textContent=`\u2717 ${wrng}`}
+function endQuiz(){clearInterval(qTimer);$('quizContainer').style.display='none';const pct=Math.round(corr/sQ.length*100);$('finalGrade').textContent=pct;const sc=pct===100?5:pct>=80?4:pct>=60?3:pct>=40?2:1;$('finalStars').textContent='\u2B50'.repeat(sc);
+if(pct===100){$('finalGrade').classList.add('perfect');$('trophyIcon').textContent='\u{1F3C6}';$('finalMessage').innerHTML=`<span style="color:#ffd32a">PERFECTO!</span> ${corr}/${sQ.length} en ${qSec}s`;playSound('fanfare');setTimeout(()=>{launchFW();createConfetti()},300);setTimeout(createConfetti,800)}
+else if(pct>=70){$('finalGrade').classList.remove('perfect');$('finalGrade').style.color='#00c853';$('trophyIcon').textContent='\u{1F389}';$('finalMessage').innerHTML=`Muy bien! ${corr}/${sQ.length} en ${qSec}s`;playSound('fanfare');createConfetti()}
+else{$('finalGrade').classList.remove('perfect');$('finalGrade').style.color='#ff6b6b';$('trophyIcon').textContent='\u{1F4AA}';$('finalMessage').innerHTML=`${corr}/${sQ.length} en ${qSec}s. Sigue practicando!`;playSound('wrong')}
+$('finalScreen').classList.add('show')}
+function resetQuiz(){quizStarted=false;$('finalScreen').classList.remove('show');$('quizTimer').textContent='00:00';$('quizTimer').classList.remove('danger');startQuiz()}
+
+// ==================== CONFETTI & FW ====================
+function createConfetti(){const cols=['#ff6b6b','#48dbfb','#ffd32a','#6c63ff','#00c853','#a855f7','#ff9ff3'];for(let i=0;i<50;i++){const c=document.createElement('div');c.className='confetti-piece';c.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};width:${Math.random()*8+5}px;height:${Math.random()*8+5}px`;document.body.appendChild(c);c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*350}px,${innerHeight+50}px) rotate(${Math.random()*720}deg)`,opacity:.4}],{duration:2200+Math.random()*2e3,easing:'cubic-bezier(.25,.46,.45,.94)'}).onfinish=()=>c.remove()}}
+function launchFW(){for(let f=0;f<5;f++)setTimeout(()=>{const cx=Math.random()*innerWidth,cy=Math.random()*innerHeight*.5+50,col=['#ff6b6b','#48dbfb','#ffd32a','#a855f7','#00c853'][Math.floor(Math.random()*5)];for(let i=0;i<25;i++){const fw=document.createElement('div');fw.className='firework';fw.style.cssText=`left:${cx}px;top:${cy}px;background:${col};box-shadow:0 0 6px ${col};width:5px;height:5px;border-radius:50%`;document.body.appendChild(fw);const a=(Math.PI*2*i)/25,d=70+Math.random()*100;fw.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(0,.5,.5,1)'}).onfinish=()=>fw.remove()}playSound('explosion')},f*350)}
+
+// ==================== EXPORT PDF ====================
+function exportPDF(){const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html><head><title>Resumen Redox</title><style>body{font-family:Arial;max-width:800px;margin:40px auto;padding:20px;color:#333}h1{color:#6c63ff;text-align:center}h2{color:#e74c3c;border-bottom:2px solid #eee;padding-bottom:5px;margin-top:30px}.box{background:#f8f9fa;padding:20px;border-radius:10px;margin:15px 0;border-left:4px solid #6c63ff}table{width:100%;border-collapse:collapse;margin:15px 0}th,td{padding:10px;border:1px solid #ddd;text-align:center}th{background:#6c63ff;color:#fff}.oxi{color:#e74c3c;font-weight:bold}.red{color:#3498db;font-weight:bold}.footer{text-align:center;margin-top:40px;color:#999}</style></head><body>
+<h1>Oxidacion y Reduccion (REDOX)</h1><p style="text-align:center;color:#666">Resumen de estudio</p>
+<h2>Definiciones</h2>
+<div class="box"><p><strong class="oxi">Oxidacion:</strong> Pierde electrones. Numero de oxidacion SUBE. Es el agente reductor.</p></div>
+<div class="box"><p><strong class="red">Reduccion:</strong> Gana electrones. Numero de oxidacion BAJA. Es el agente oxidante.</p></div>
+<div class="box" style="text-align:center;border-left-color:#f39c12"><p><strong>Truco:</strong> <span class="oxi">PIERde = OXI</span> | <span class="red">GAna = RED</span></p><p><strong>Analogia:</strong> Dar monedas = oxidarse | Recibir = reducirse</p></div>
+<h2>7 Reglas de Numeros de Oxidacion</h2>
+<div class="box"><ol><li>Elemento puro = 0</li><li>Oxigeno = -2 (excepto peroxidos: -1)</li><li>Hidrogeno = +1 (excepto hidruros: -1)</li><li>Metales grupo IA = +1 siempre</li><li>Metales grupo IIA = +2 siempre</li><li>Fluor = -1 SIEMPRE</li><li>Suma total = carga del compuesto</li></ol></div>
+<h2>Ejemplos</h2>
+<p><strong>1.</strong> 4Fe + 3O₂ → 2Fe₂O₃ (Fe se oxida 0→+3, O se reduce 0→-2)</p>
+<p><strong>2.</strong> Zn + 2HCl → ZnCl₂ + H₂ (Zn se oxida 0→+2, H se reduce +1→0)</p>
+<h2>Como resolver</h2>
+<div class="box"><ol><li>Asignar numeros de oxidacion (usar las 7 reglas)</li><li>Ver quien sube (oxida) y quien baja (reduce)</li><li>Escribir semirreacciones</li><li>Balancear electrones con MCM</li><li>Sumar = ecuacion balanceada</li></ol></div>
+${quizStarted?`<h2>Tu Quiz</h2><div class="box" style="text-align:center"><p style="font-size:2em;font-weight:bold;color:#6c63ff">${$('finalGrade').textContent}/100</p><p>Correctas: ${corr}/${sQ.length} | Tiempo: ${qSec}s</p></div>`:''}
+<div class="footer">Proyecto de Quimica — Oxidacion y Reduccion</div></body></html>`);w.document.close();setTimeout(()=>w.print(),500)}
+</script>
+</body>
+</html>
